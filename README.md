@@ -48,32 +48,85 @@ habit_tracker/
 ├── backend/
 │   ├── app/
 │   │   ├── api/
+│   │   │   ├── main.py                    # API router configuration
+│   │   │   ├── deps.py                    # Dependency injection
 │   │   │   └── routes/
-│   │   │       ├── goals.py                 # Goal CRUD operations
-│   │   │       ├── goal_categories.py       # Category management
-│   │   │       ├── habit_completions.py     # Completion tracking
-│   │   │       └── dashboard.py            # Analytics & dashboards
-│   │   ├── models.py                       # Database models
-│   │   ├── crud.py                        # Database operations
+│   │   │       ├── goals.py               # Goal CRUD operations
+│   │   │       ├── goal_categories.py     # Category management
+│   │   │       ├── habit_completions.py   # Completion tracking
+│   │   │       ├── dashboard.py          # Analytics & dashboards
+│   │   │       ├── users.py               # User management
+│   │   │       ├── login.py               # Authentication
+│   │   │       ├── utils.py               # Utility endpoints
+│   │   │       └── private.py             # Private endpoints (dev only)
+│   │   ├── core/
+│   │   │   ├── config.py                  # Configuration settings
+│   │   │   ├── db.py                      # Database connection
+│   │   │   └── security.py                # Security utilities
+│   │   ├── models.py                      # Database models
+│   │   ├── crud.py                       # Database operations
+│   │   ├── utils.py                      # Utility functions
+│   │   ├── main.py                       # FastAPI application
 │   │   └── alembic/                       # Database migrations
-│   ├── pyproject.toml                     # Python dependencies
-│   └── docker files...
+│   ├── pyproject.toml                    # Python dependencies
+│   └── Dockerfile                         # Backend container
 └── frontend/
     ├── src/
     │   ├── components/
-    │   │   └── Habits/
-    │   │       ├── ActivityCalendar.tsx    # GitHub-like calendar
-    │   │       ├── GoalsList.tsx          # Goals management
-    │   │       ├── AddGoal.tsx            # Create new goals
-    │   │       ├── EditGoal.tsx           # Edit existing goals
-    │   │       ├── DeleteGoal.tsx         # Delete goals
-    │   │       ├── StatisticsCard.tsx     # Metrics display
-    │   │       └── MultiUserActivityGrid.tsx # Community view
-    │   └── routes/
-    │       └── _layout/
-    │           ├── dashboard.tsx          # Main dashboard
-    │           └── habits.tsx             # Habits management
-    └── package.json                      # Node.js dependencies
+    │   │   ├── Habits/
+    │   │   │   ├── ActivityCalendar.tsx   # GitHub-like calendar
+    │   │   │   ├── GoalsList.tsx          # Goals management
+    │   │   │   ├── AddGoal.tsx            # Create new goals
+    │   │   │   ├── EditGoal.tsx           # Edit existing goals
+    │   │   │   ├── DeleteGoal.tsx         # Delete goals
+    │   │   │   ├── StatisticsCard.tsx    # Metrics display
+    │   │   │   ├── MultiUserActivityGrid.tsx # Community view
+    │   │   │   ├── CompactGoalsList.tsx   # Compact goals view
+    │   │   │   └── ProgressTable.tsx      # Progress tracking table
+    │   │   ├── Common/
+    │   │   │   ├── Navbar.tsx             # Navigation bar
+    │   │   │   ├── Sidebar.tsx            # Side navigation
+    │   │   │   ├── SidebarItems.tsx       # Sidebar menu items
+    │   │   │   ├── UserMenu.tsx           # User dropdown menu
+    │   │   │   ├── UserActionsMenu.tsx    # User action menu
+    │   │   │   └── NotFound.tsx           # 404 page
+    │   │   ├── Admin/
+    │   │   │   ├── AddUser.tsx            # Add user form
+    │   │   │   ├── EditUser.tsx           # Edit user form
+    │   │   │   └── DeleteUser.tsx         # Delete user confirmation
+    │   │   ├── UserSettings/
+    │   │   │   ├── UserInformation.tsx    # User profile
+    │   │   │   ├── ChangePassword.tsx     # Password change
+    │   │   │   ├── DeleteAccount.tsx      # Account deletion
+    │   │   │   ├── DeleteConfirmation.tsx # Deletion confirmation
+    │   │   │   └── Appearance.tsx         # Theme settings
+    │   │   ├── Pending/
+    │   │   │   └── PendingUsers.tsx       # Pending user approvals
+    │   │   └── ui/                        # Chakra UI components
+    │   │       ├── button.tsx              # Button components
+    │   │       ├── input.tsx               # Input components
+    │   │       ├── dialog.tsx              # Modal dialogs
+    │   │       ├── color-mode.tsx         # Theme switching
+    │   │       └── [50+ other UI components]
+    │   ├── routes/
+    │   │   ├── __root.tsx                 # Root layout
+    │   │   ├── _layout.tsx                # Main layout
+    │   │   ├── login.tsx                  # Login page
+    │   │   ├── signup.tsx                 # Registration page
+    │   │   ├── recover-password.tsx        # Password recovery
+    │   │   ├── reset-password.tsx          # Password reset
+    │   │   └── _layout/
+    │   │       ├── index.tsx              # Dashboard home
+    │   │       ├── dashboard.tsx          # Main dashboard
+    │   │       ├── habits.tsx             # Habits management
+    │   │       ├── settings.tsx           # User settings
+    │   │       └── admin.tsx              # Admin panel
+    │   ├── client/                        # API client (generated)
+    │   ├── hooks/                         # Custom React hooks
+    │   ├── theme/                         # Theme configuration
+    │   └── utils.ts                       # Utility functions
+    ├── package.json                       # Node.js dependencies
+    └── Dockerfile                         # Frontend container
 ```
 
 ## Database Models
@@ -85,7 +138,7 @@ habit_tracker/
 4. **User**: Enhanced with habit tracking relationships
 
 ### Key Features
-- UUID primary keys for security
+- Category-based filtering and organization
 - Cascade deletes for data integrity
 - Date-based completion tracking
 - Intensity levels (0-4) for GitHub-like visualization
@@ -93,28 +146,55 @@ habit_tracker/
 
 ## API Endpoints
 
+### Authentication & Users
+- `POST /api/v1/login/access-token` - OAuth2 token login
+- `POST /api/v1/login/test-token` - Test access token
+- `POST /api/v1/password-recovery/{email}` - Password recovery
+- `POST /api/v1/reset-password/` - Reset password
+- `GET /api/v1/users/me` - Get current user
+- `PATCH /api/v1/users/me` - Update own user
+- `PATCH /api/v1/users/me/password` - Update own password
+- `DELETE /api/v1/users/me` - Delete own user
+- `POST /api/v1/users/signup` - Register new user
+- `GET /api/v1/users/` - List users (admin only)
+- `POST /api/v1/users/` - Create user (admin only)
+- `GET /api/v1/users/{user_id}` - Get user by ID
+- `PATCH /api/v1/users/{user_id}` - Update user (admin only)
+- `DELETE /api/v1/users/{user_id}` - Delete user (admin only)
+
 ### Goals Management
 - `GET /api/v1/goals/` - List user's goals with filtering
 - `POST /api/v1/goals/` - Create new goal
+- `GET /api/v1/goals/{id}` - Get goal by ID
 - `PUT /api/v1/goals/{id}` - Update goal
 - `DELETE /api/v1/goals/{id}` - Delete goal
 - `GET /api/v1/goals/{id}/statistics` - Goal-specific analytics
+- `GET /api/v1/goals/{id}/completions` - Get completions for specific goal
+- `POST /api/v1/goals/{id}/completions` - Create completion for specific goal
 
 ### Goal Categories
-- `GET /api/v1/goal-categories/` - List categories
-- `POST /api/v1/goal-categories/` - Create category
-- `PUT /api/v1/goal-categories/{id}` - Update category
-- `DELETE /api/v1/goal-categories/{id}` - Delete category
+- `GET /api/v1/categories/` - List categories
+- `POST /api/v1/categories/` - Create category
+- `GET /api/v1/categories/{id}` - Get category by ID
+- `PUT /api/v1/categories/{id}` - Update category
+- `DELETE /api/v1/categories/{id}` - Delete category
 
 ### Habit Completions
-- `GET /api/v1/habit-completions/` - List completions with date filtering
-- `POST /api/v1/habit-completions/` - Create/update completion
-- `POST /api/v1/habit-completions/toggle/{goal_id}` - Quick toggle completion
+- `GET /api/v1/completions/` - List completions with date filtering
+- `POST /api/v1/completions/` - Create/update completion
+- `GET /api/v1/completions/{id}` - Get completion by ID
+- `PUT /api/v1/completions/{id}` - Update completion
+- `DELETE /api/v1/completions/{id}` - Delete completion
+- `POST /api/v1/completions/toggle/{goal_id}` - Quick toggle completion
 
 ### Dashboard & Analytics
-- `GET /api/v1/dashboard/activity-calendar` - Personal activity data
+- `GET /api/v1/dashboard/activity` - Personal activity calendar data
 - `GET /api/v1/dashboard/multi-user` - Community dashboard
 - `GET /api/v1/dashboard/statistics` - Comprehensive user stats
+- `GET /api/v1/dashboard/progress-matrix` - Progress matrix data
+
+### Utilities
+- `GET /api/v1/utils/health-check/` - Health check endpoint
 
 ## Installation & Deployment
 
@@ -128,7 +208,7 @@ habit_tracker/
 1. **Clone and Setup**
    ```bash
    cd habit_tracker
-   cp .env.example .env
+   cp .template.env .env
    # Edit .env with your configuration
    ```
 
@@ -163,29 +243,41 @@ npm run dev
 ## Key Components Explained
 
 ### ActivityCalendar Component
-- GitHub-inspired contribution graph
-- Color-coded intensity based on completion count
-- Hover tooltips with detailed information
+- GitHub-inspired contribution graph with color-coded intensity
+- Daily and weekly view modes with timezone support
+- Hover tooltips with detailed completion information
 - Responsive design for mobile/desktop
 - Support for different user color themes
+- Multi-goal tracking with individual goal rows
 
 ### Multi-User Dashboard
 - Current user displayed first with highlight
 - Other users shown with distinct color themes
-- Comparative statistics display
+- Comparative statistics and activity visualization
 - Community engagement features
+- Configurable date ranges (up to 2 years)
 
 ### Goal Management System
 - Flexible frequency settings (daily/weekly)
 - Category-based organization with custom colors
 - Target count settings for multiple completions per day
 - Active/inactive status management
+- Goal-specific completion tracking and statistics
 
 ### Statistics & Analytics
-- Streak calculation algorithms
-- Completion rate analysis
+- Advanced streak calculation algorithms
+- Completion rate analysis with timezone awareness
 - Time-based filtering (weekly/monthly/yearly)
 - Goal-specific performance metrics
+- Progress matrix with goals as rows and time periods as columns
+- Comprehensive user statistics dashboard
+
+### User Management & Authentication
+- JWT-based authentication with secure token handling
+- User registration and password recovery
+- Admin panel for user management
+- User settings with profile and appearance customization
+- Secure password change functionality
 
 ## Customization Options
 
